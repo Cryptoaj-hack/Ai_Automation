@@ -1,0 +1,215 @@
+replicaCount: 3
+
+image:
+  pullPolicy: Always
+  tag: "latest"
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 0
+
+service:
+  type: LoadBalancer
+  port: 443
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+  hosts:
+    - host: api.yourdomain.com
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: api-gateway
+              port:
+                number: 3000
+  tls:
+    - secretName: api-tls
+      hosts:
+        - api.yourdomain.com
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 1000m
+    memory: 2Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 2
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 3000
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: 3000
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+nodeSelector:
+  node.kubernetes.io/instance-type: "t3.xlarge"
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - ad-agency-saas
+          topologyKey: kubernetes.io/hostname
+
+postgresql:
+  enabled: false
+
+redis:
+  enabled: true
+  auth:
+    enabled: true
+    password: ${REDIS_PASSWORD}
+  master:
+    persistence:
+      enabled: true
+      size: 10Gi
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+  replica:
+    replicaCount: 2
+    persistence:
+      enabled: true
+      size: 10Gi
+
+monitoring:
+  prometheus:
+    enabled: true
+    port: 9090
+  grafana:
+    enabled: true
+    adminPassword: ${GRAFANA_PASSWORD}
+
+secrets:
+  supabaseUrl: ${VITE_SUPABASE_URL}
+  supabaseAnonKey: ${VITE_SUPABASE_ANON_KEY}
+  jwtSecret: ${JWT_SECRET}
+  encryptionKey: ${ENCRYPTION_KEY}
+  openaiApiKey: ${OPENAI_API_KEY}
+  claudeApiKey: ${CLAUDE_API_KEY}
+  geminiApiKey: ${GEMINI_API_KEY}
+  metaAppId: ${META_APP_ID}
+  metaAppSecret: ${META_APP_SECRET}
+  googleClientId: ${GOOGLE_CLIENT_ID}
+  googleClientSecret: ${GOOGLE_CLIENT_SECRET}
+  bingClientId: ${BING_CLIENT_ID}
+  bingClientSecret: ${BING_CLIENT_SECRET}
+  stripeSecretKey: ${STRIPE_SECRET_KEY}
+  sentryDsn: ${SENTRY_DSN}
+
+services:
+  apiGateway:
+    enabled: true
+    replicaCount: 3
+    port: 3000
+
+  usersService:
+    enabled: true
+    replicaCount: 2
+    port: 3001
+
+  campaignsService:
+    enabled: true
+    replicaCount: 3
+    port: 3002
+
+  billingService:
+    enabled: true
+    replicaCount: 2
+    port: 3003
+
+  adsMetaService:
+    enabled: true
+    replicaCount: 2
+    port: 3004
+
+  adsGoogleService:
+    enabled: true
+    replicaCount: 2
+    port: 3005
+
+  adsBingService:
+    enabled: true
+    replicaCount: 2
+    port: 3006
+
+  reportingService:
+    enabled: true
+    replicaCount: 2
+    port: 3007
+
+  aiOrchestrator:
+    enabled: true
+    replicaCount: 3
+    port: 8000
+
+  audienceInsightsService:
+    enabled: true
+    replicaCount: 2
+    port: 3009
+
+  mlCampaignGenerator:
+    enabled: true
+    replicaCount: 2
+    port: 3010
+
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+  retention: 30
+
+multiRegion:
+  enabled: true
+  regions:
+    - name: us-east-1
+      primary: true
+    - name: eu-west-1
+      primary: false

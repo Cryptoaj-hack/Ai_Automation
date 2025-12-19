@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  node-ci:
+    name: Node.js Monorepo Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies (root)
+        run: npm ci
+
+      - name: Lint (root)
+        run: npm run lint
+
+      - name: Unit tests (services)
+        run: npm run test
+
+  python-ci:
+    name: Python FastAPI Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install AI Orchestrator requirements
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f services/ai-orchestrator/requirements.txt ]; then pip install -r services/ai-orchestrator/requirements.txt; fi
+
+      - name: Syntax check (compile)
+        run: |
+          python -m compileall -q services/ai-orchestrator/src

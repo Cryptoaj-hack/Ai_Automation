@@ -1,0 +1,13 @@
+# Default code owners
+* @BAeZaRESTIAN
+
+# Apps
+/apps/web/ @BAeZaRESTIAN
+/apps/admin/ @BAeZaRESTIAN
+
+# Services
+/services/** @BAeZaRESTIAN
+
+# Infrastructure & Docs
+/infra/** @BAeZaRESTIAN
+/docs/** @BAeZaRESTIAN

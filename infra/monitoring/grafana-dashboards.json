@@ -1,0 +1,179 @@
+{
+  "dashboards": [
+    {
+      "name": "Backend Performance",
+      "uid": "backend-perf",
+      "panels": [
+        {
+          "title": "HTTP Request Rate",
+          "target": "rate(http_requests_total[5m])",
+          "type": "graph"
+        },
+        {
+          "title": "Response Time (p95)",
+          "target": "histogram_quantile(0.95, http_request_duration_seconds_bucket)",
+          "type": "graph"
+        },
+        {
+          "title": "Error Rate",
+          "target": "rate(http_requests_total{status_code=~\"5..\"}[5m])",
+          "type": "graph"
+        },
+        {
+          "title": "Active Connections",
+          "target": "active_connections",
+          "type": "gauge"
+        }
+      ]
+    },
+    {
+      "name": "Queue Health",
+      "uid": "queue-health",
+      "panels": [
+        {
+          "title": "Queue Size by Name",
+          "target": "queue_size",
+          "type": "graph"
+        },
+        {
+          "title": "Job Processing Rate",
+          "target": "rate(queue_jobs_processed_total[5m])",
+          "type": "graph"
+        },
+        {
+          "title": "Job Failure Rate",
+          "target": "rate(queue_jobs_failed_total[5m])",
+          "type": "graph"
+        }
+      ]
+    },
+    {
+      "name": "AI Provider Latency",
+      "uid": "ai-latency",
+      "panels": [
+        {
+          "title": "AI Generation Duration",
+          "target": "ai_generation_duration_seconds",
+          "type": "heatmap"
+        },
+        {
+          "title": "AI Provider Availability",
+          "target": "external_api_call_duration_seconds{provider=~\"openai|claude|gemini\"}",
+          "type": "graph"
+        }
+      ]
+    },
+    {
+      "name": "Campaign Performance",
+      "uid": "campaign-perf",
+      "panels": [
+        {
+          "title": "Campaign Publish Duration",
+          "target": "campaign_publish_duration_seconds",
+          "type": "histogram"
+        },
+        {
+          "title": "Autoscale Executions",
+          "target": "rate(autoscale_executions_total[5m])",
+          "type": "graph"
+        },
+        {
+          "title": "Anomaly Detections",
+          "target": "anomaly_detections_total",
+          "type": "graph"
+        }
+      ]
+    },
+    {
+      "name": "API Usage",
+      "uid": "api-usage",
+      "panels": [
+        {
+          "title": "Public API Requests",
+          "target": "rate(http_requests_total{route=~\"/api/.*\"}[5m])",
+          "type": "graph"
+        },
+        {
+          "title": "Webhook Delivery Success Rate",
+          "target": "webhook_deliveries_total{status=\"success\"} / webhook_deliveries_total",
+          "type": "gauge"
+        }
+      ]
+    },
+    {
+      "name": "Integration Status",
+      "uid": "integration-status",
+      "panels": [
+        {
+          "title": "Integration Sync Duration",
+          "target": "external_api_call_duration_seconds{provider=~\"hubspot|slack|shopify\"}",
+          "type": "graph"
+        },
+        {
+          "title": "Integration Error Rate",
+          "target": "rate(external_api_call_duration_seconds{status!=\"200\"}[5m])",
+          "type": "graph"
+        }
+      ]
+    },
+    {
+      "name": "Database Performance",
+      "uid": "db-perf",
+      "panels": [
+        {
+          "title": "Query Duration (p99)",
+          "target": "histogram_quantile(0.99, db_query_duration_seconds_bucket)",
+          "type": "graph"
+        },
+        {
+          "title": "Cache Hit Rate",
+          "target": "cache_hits_total / (cache_hits_total + cache_misses_total)",
+          "type": "gauge"
+        }
+      ]
+    },
+    {
+      "name": "System Resources",
+      "uid": "system-resources",
+      "panels": [
+        {
+          "title": "Memory Usage",
+          "target": "memory_usage_bytes",
+          "type": "graph"
+        },
+        {
+          "title": "CPU Usage",
+          "target": "cpu_usage_percent",
+          "type": "graph"
+        }
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "name": "High Error Rate",
+      "condition": "rate(http_requests_total{status_code=~\"5..\"}[5m]) > 0.05",
+      "severity": "critical"
+    },
+    {
+      "name": "Slow Response Time",
+      "condition": "histogram_quantile(0.95, http_request_duration_seconds_bucket) > 5",
+      "severity": "warning"
+    },
+    {
+      "name": "Queue Backlog",
+      "condition": "queue_size{status=\"waiting\"} > 1000",
+      "severity": "warning"
+    },
+    {
+      "name": "High Memory Usage",
+      "condition": "memory_usage_bytes > 4000000000",
+      "severity": "warning"
+    },
+    {
+      "name": "AI Provider Down",
+      "condition": "up{job=\"ai-orchestrator\"} == 0",
+      "severity": "critical"
+    }
+  ]
+}

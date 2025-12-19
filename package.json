@@ -1,0 +1,65 @@
+{
+  "name": "ai-ads-saas",
+  "version": "2.1.0",
+  "private": true,
+  "description": "AI-powered ad management SaaS platform",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "dev:web": "cd apps/web && npm run dev",
+    "dev:admin": "cd apps/admin && npm run dev",
+    "dev:api": "cd services/api-gateway && npm run dev",
+    "dev:users": "cd services/users-service && npm run dev",
+    "start:services": "powershell -ExecutionPolicy Bypass -File ./scripts/start-services.ps1",
+    "test:api": "powershell -ExecutionPolicy Bypass -File ./scripts/test-api.ps1",
+    "build": "npm run build:vite && npm run build:apps && npm run build:services",
+    "build:vite": "vite build",
+    "build:apps": "cd apps/web && npm run build && cd ../admin && npm run build",
+    "build:services": "for service in api-gateway users-service campaigns-service billing-service ads-meta-service ads-google-service ads-bing-service reporting-service ai-orchestrator audience-insights-service ml-campaign-generator; do cd services/$service && npm run build && cd ../..; done",
+    "test": "npm run test:services",
+    "test:services": "for service in api-gateway users-service campaigns-service billing-service ads-meta-service ads-google-service ads-bing-service reporting-service ai-orchestrator audience-insights-service ml-campaign-generator; do cd services/$service && npm test && cd ../..; done",
+    "lint": "eslint . && npm run lint:apps && npm run lint:services",
+    "lint:apps": "cd apps/web && npm run lint && cd ../admin && npm run lint",
+    "lint:services": "for service in api-gateway users-service campaigns-service billing-service ads-meta-service ads-google-service ads-bing-service reporting-service ai-orchestrator audience-insights-service ml-campaign-generator; do cd services/$service && npm run lint && cd ../..; done",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "docker:up": "cd infra/docker && docker-compose -f docker-compose.dev.yml up",
+    "docker:down": "cd infra/docker && docker-compose -f docker-compose.dev.yml down",
+    "docker:build": "cd infra/docker && docker-compose -f docker-compose.dev.yml build",
+    "setup": "bash scripts/setup-local.sh",
+    "seed": "bash scripts/seed-demo-data.sh"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.4",
+    "dotenv": "^17.2.3",
+    "lucide-react": "^0.344.0",
+    "pg": "^8.16.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.9.1",
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.18",
+    "eslint": "^9.9.1",
+    "eslint-plugin-react-hooks": "^5.1.0-rc.0",
+    "eslint-plugin-react-refresh": "^0.4.11",
+    "globals": "^15.9.0",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.5.3",
+    "typescript-eslint": "^8.3.0",
+    "vite": "^5.4.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

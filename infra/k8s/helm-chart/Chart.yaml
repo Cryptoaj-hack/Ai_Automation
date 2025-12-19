@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ad-agency-saas
+description: A Helm chart for Ad Agency SaaS platform
+type: application
+version: 0.1.0
+appVersion: "1.0"
+keywords:
+  - ad-agency
+  - saas
+  - ai
+maintainers:
+  - name: Ad Agency Team
