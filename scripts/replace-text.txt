@@ -1,0 +1,35 @@
+# git-filter-repo replace-text template
+# Lines follow the git-filter-repo replace-text format. Use 'regex:' prefix for regex patterns.
+# This file replaces common env keys and API key patterns with a [REDACTED] placeholder.
+
+# API provider keys
+regex:OPENAI_API_KEY=.*==>OPENAI_API_KEY=[REDACTED]
+regex:CLAUDE_API_KEY=.*==>CLAUDE_API_KEY=[REDACTED]
+regex:GEMINI_API_KEY=.*==>GEMINI_API_KEY=[REDACTED]
+
+# OAuth / App secrets
+regex:META_APP_SECRET=.*==>META_APP_SECRET=[REDACTED]
+regex:GOOGLE_CLIENT_SECRET=.*==>GOOGLE_CLIENT_SECRET=[REDACTED]
+regex:BING_CLIENT_SECRET=.*==>BING_CLIENT_SECRET=[REDACTED]
+
+# Payment keys
+regex:STRIPE_SECRET_KEY=.*==>STRIPE_SECRET_KEY=[REDACTED]
+regex:STRIPE_WEBHOOK_SECRET=.*==>STRIPE_WEBHOOK_SECRET=[REDACTED]
+regex:PAYPAL_CLIENT_SECRET=.*==>PAYPAL_CLIENT_SECRET=[REDACTED]
+regex:COINBASE_API_KEY=.*==>COINBASE_API_KEY=[REDACTED]
+
+# Database credentials
+regex:DB_PASSWORD=.*==>DB_PASSWORD=[REDACTED]
+regex:DATABASE_URL=.*==>DATABASE_URL=[REDACTED]
+
+# Redis / S3 / JWT / Encryption
+regex:REDIS_PASSWORD=.*==>REDIS_PASSWORD=[REDACTED]
+regex:S3_SECRET_KEY=.*==>S3_SECRET_KEY=[REDACTED]
+regex:JWT_SECRET=.*==>JWT_SECRET=[REDACTED]
+regex:JWT_REFRESH_SECRET=.*==>JWT_REFRESH_SECRET=[REDACTED]
+regex:ENCRYPTION_KEY=.*==>ENCRYPTION_KEY=[REDACTED]
+
+# Generic-looking API keys (common prefixes)
+regex:sk_live_[A-Za-z0-9_-]+=.*==>sk_live_[REDACTED]=[REDACTED]
+regex:sk_test_[A-Za-z0-9_-]+=.*==>sk_test_[REDACTED]=[REDACTED]
+regex:sk-[A-Za-z0-9_-]+=.*==>sk-[REDACTED]=[REDACTED]
